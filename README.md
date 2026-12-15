@@ -8,9 +8,9 @@ Fork of [xfslove/alfred-google-translate](https://github.com/xfslove/alfred-goog
 
 ## Installation
 
-*Requires the Alfred 3 or 4 [Powerpack](https://www.alfredapp.com/powerpack/), [Node.js](https://nodejs.org) 8+, and the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow.*
+*Requires the Alfred 5 or later [Powerpack](https://www.alfredapp.com/powerpack/) and [Node.js](https://nodejs.org) 8+.*
 
-To use this workflow you must also install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow, and configure the language pair. See that [README](https://github.com/xfslove/alfred-language-configuration) for instructions.
+Without a language pair, everything is translated into English. To translate between two languages, like English and French, install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow and set the pair with it. See that [README](https://github.com/xfslove/alfred-language-configuration) for instructions.
 
 ### With NPM
 - Install with `npm install -g github:fharper/alfred-google-translate`.
