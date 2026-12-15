@@ -12,10 +12,6 @@ I'm sharing it because it might be useful to someone else, and putting useful th
 
 Since it's built around my own needs, I may not merge pull requests, especially ones that take it in a different direction. Suggestions and issues are still welcome: if something is broken or there's a better way to do it, I'd like to know. And if you need it to work differently, fork it and make it yours.
 
-### JetBrains' support
-
-[![jetbrain](media/jetbrains.svg)](https://www.jetbrains.com/?from=alfred-google-translate)
-
 ## Installation
 
 *Requires the Alfred 5 or later [Powerpack](https://www.alfredapp.com/powerpack/) and [Node.js](https://nodejs.org) 8+.*
@@ -37,7 +33,10 @@ Without a key, the workflow scrapes translate.google.com, which starts refusing 
 The official API only returns the translation and the detected language, so with a key you no longer get definitions, alternate translations, phonetics or spelling suggestions. Clear the field to go back to scraping.
 
 ## Changelog
-See [all past and current releases](https://github.com/xfslove/alfred-google-translate/releases).
+
+- **3.0.0**: optional Google Cloud Translation API key. Results no longer list the input, text-to-speech is gone, and <kbd>enter</kbd> copies the translation. Errors show in Alfred.
+
+For 2.0.9 and earlier, see [upstream's releases](https://github.com/xfslove/alfred-google-translate/releases).
 
 ## Usage
 
@@ -46,7 +45,7 @@ Example: `tr kitchen sink` or `tr Hello, my name is Alfred`
 
 When translating a word you will see the translation as well as alternate translations if available.
 
-With the first two results (which are the input word and the translation) you can…
+With the translation, the first result, you can…
 - press <kbd>enter</kbd> to copy the item.
 - press <kbd>cmd</kbd>+<kbd>C</kbd> to copy the item.
 - press <kbd>shift</kbd> open the translate website.
@@ -58,7 +57,7 @@ The workflow will attempt to correct spelling mistakes which can be accepted wit
 
 | name       | default value                | description                                                  |
 | ---------- | ---------------------------- | ------------------------------------------------------------ |
-| domain     | https://translate.google.com | if you cannot access the default domain, you can config this. <br />大陆访问不了默认域名，所以如果使用2.x版本需要将这个变量设置为https://translate.google.cn. 或者还是使用[1.x版本](https://github.com/xfslove/alfred-google-translate/tree/v1.x) |
+| domain     | https://translate.google.com | if you cannot access the default domain, you can config this. |
 | save_count | 20                           | limit the translation history, see [alfred-translate-history](https://github.com/xfslove/alfred-translate-history).  <br />a value of 0 will keep no history |
 | socks_proxy| -                            | not turned by default. you can specify local or remote socks proxy. format: `socks://{host}:{port}` example: local shadowsocks proxy 'socks://127.0.0.1:1086' |
 
@@ -108,4 +107,4 @@ If you download the workflow, you may have to manually set the hotkey yourself.
 
 ## License
 
-MIT © 
+MIT, see [license](license).
