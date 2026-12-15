@@ -18,7 +18,7 @@
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
-				<true/>
+				<false/>
 			</dict>
 		</array>
 		<key>C111234F-195C-486B-BB1D-04203C339ADD</key>
@@ -38,7 +38,7 @@
 	<key>createdby</key>
 	<string>hanwen.huang</string>
 	<key>description</key>
-	<string>Alfred 3 workflow to translate with google tanslate api</string>
+	<string>Translate with Google Translate, optionally through the Cloud Translation API</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -79,29 +79,21 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>concurrently</key>
+				<key>autopaste</key>
 				<false/>
-				<key>escaping</key>
-				<integer>0</integer>
-				<key>script</key>
-				<string>if [ "$voice" = "local" ];then
-say {query} -v Samantha
-else
-afplay {query}
-fi</string>
-				<key>scriptargtype</key>
-				<integer>0</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>0</integer>
+				<key>clipboardtext</key>
+				<string>{query}</string>
+				<key>ignoredynamicplaceholders</key>
+				<false/>
+				<key>transient</key>
+				<false/>
 			</dict>
 			<key>type</key>
-			<string>alfred.workflow.action.script</string>
+			<string>alfred.workflow.output.clipboard</string>
 			<key>uid</key>
 			<string>525521A9-62B9-40EE-B9D6-EB1B484BA29D</string>
 			<key>version</key>
-			<integer>2</integer>
+			<integer>3</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -129,7 +121,9 @@ fi</string>
 				<key>runningsubtext</key>
 				<string>Translating...</string>
 				<key>script</key>
-				<string>./node_modules/.bin/run-node index.js "$1"</string>
+				<string># Alfred runs scripts with a bare PATH; add the usual Node locations
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.asdf/shims:$PATH"
+node index.js "$1"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
@@ -177,9 +171,33 @@ fi</string>
 			<integer>160</integer>
 		</dict>
 	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>AIza...</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Google Cloud Translation API key. When set, translations go through the official API (no rate limit from the free endpoint), but definitions, alternate translations and phonetics are no longer shown. Leave empty to keep scraping translate.google.com.</string>
+			<key>label</key>
+			<string>API key</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>api_key</string>
+		</dict>
+	</array>
 	<key>version</key>
 	<string></string>
 	<key>webaddress</key>
-	<string>https://github.com/xfslove/alfred-google-translate#readme</string>
+	<string>https://github.com/fharper/alfred-google-translate#readme</string>
 </dict>
 </plist>

@@ -1,21 +1,25 @@
 "use strict";
 var alfy = require('alfy');
-var tts = require("./tts");
-var translator = require("./translate");
+var scraper = require("./translate");
+var cloud = require("./cloud");
 var configstore = require('configstore');
-var os = require('os');
-var uuidv4 = require('uuid/v4');
 var languagePair = new configstore('language-config-pair');
 var history = new configstore("translate-history");
 var languages = require("./languages");
 var SocksProxyAgent = require('socks-proxy-agent');
 
 var g_config = {
-    voice: process.env.voice || 'remote',
+    apiKey: process.env.api_key,
     save: process.env.save_count || 20,
     domain: process.env.domain || 'https://translate.google.com',
 	agent: process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined
 };
+
+// With an API key, always use the official Cloud Translation API; without one, scrape translate.google.com
+function translate(text, from, to) {
+    var opts = {from: from, to: to, domain: g_config.domain, client: 'gtx', agent: g_config.agent, apiKey: g_config.apiKey};
+    return g_config.apiKey ? cloud.translate(text, opts) : scraper.translate(text, opts);
+}
 
 var pair = languagePair.get('pair');
 if (pair) {
@@ -23,52 +27,22 @@ if (pair) {
     var pair0 = pair[0];
     var pair1 = pair[1];
     if (pair0 === 'auto' || pair1 === 'auto') {
-        doTranslate({
-            text: alfy.input,
-            from: {
-                language: 'auto',
-                ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-            },
-            to: {
-                language: 'en',
-                ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-            }
-        });
+        doTranslate(alfy.input, 'auto', 'en');
         return;
     }
-    // language detect
-    translator
-        .translate(alfy.input, {
-            from: 'auto',
-            to: 'en',
-            domain: g_config.domain,
-            client: 'gtx',
-			agent: g_config.agent
-        })
+    // Translate to the second language right away: when the input is in the first one, that is the answer
+    translate(alfy.input, 'auto', pair1)
         .then(function (res) {
             var detect = res.from.language.iso;
-            var from = 'auto';
-            var to = 'en';
             if (pair0 === detect) {
-                from = pair0;
-                to = pair1;
-            } else if (pair1 === detect) {
-                from = pair1;
-                to = pair0;
+                return show(res, pair0, pair1);
             }
-
-            doTranslate({
-                text: alfy.input,
-                from: {
-                    language: from,
-                    ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-                },
-                to: {
-                    language: to,
-                    ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-                }
-            });
-        });
+            if (pair1 === detect) {
+                return doTranslate(alfy.input, pair1, pair0);
+            }
+            return doTranslate(alfy.input, 'auto', 'en');
+        })
+        .catch(showError);
 
 } else {
     // manual
@@ -81,160 +55,105 @@ if (pair) {
         to = target;
     }
 
-    doTranslate({
-        text: alfy.input,
-        from: {
-            language: from,
-            ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-        },
-        to: {
-            language: to,
-            ttsfile: os.tmpdir() + '/' + uuidv4() + ".mp3"
-        }
-    });
+    doTranslate(alfy.input, from, to);
 }
 
-function doTranslate(opts) {
-    //文档上说cmd+L时会找largetype，找不到会找arg，但是实际并不生效。
-    //同时下一步的发音模块中query变量的值为arg的值。
-    translator
-        .translate(opts.text, {
-            from: opts.from.language,
-            to: opts.to.language,
-            domain: g_config.domain,
-            client: 'gtx',
-     		agent: g_config.agent
-        })
+function doTranslate(text, from, to) {
+    return translate(text, from, to)
         .then(function (res) {
-            var items = [];
-
-            if ('auto' === opts.from.language || res.from.language.didYouMean) {
-                // Detected the input language not in configuration
-                items.push({
-                    title: res.to.text.value,
-                    subtitle: `Detected the input language is ${languages[res.from.language.iso]}, not one of your configuration.`
-                });
-
-            } else if (res.from.corrected.corrected || res.from.corrected.didYouMean) {
-
-                var corrected = res.from.corrected.value
-                    .replace(/\[/, "")
-                    .replace(/\]/, "");
-
-                // Correct
-                items.push({
-                    title: res.to.text.value,
-                    subtitle: `Show translation for ${corrected}?`,
-                    autocomplete: corrected
-                });
-
-            } else {
-
-                var fromPhonetic = res.from.text.phonetic;
-                var fromText = res.from.text.value;
-                var fromArg = g_config.voice === 'remote' ? opts.from.ttsfile : g_config.voice === 'local' ? fromText : '';
-                // Input
-                items.push({
-                    title: fromText,
-                    subtitle: `Phonetic: ${fromPhonetic}`,
-                    quicklookurl: `${g_config.domain}/#view=home&op=translate&sl=${opts.from.language}&tl=${opts.to.language}&text=${encodeURIComponent(fromText)}`,
-                    arg: fromArg,
-                    text: {
-                        copy: fromText,
-                        largetype: fromText
-                    },
-                    icon: {
-                        path: g_config.voice === 'none' ? 'icon.png' : 'tts.png'
-                    }
-                });
-
-                var toPhonetic = res.to.text.phonetic;
-                var toText = res.to.text.value;
-                var toArg = g_config.voice === 'remote' ? opts.to.ttsfile : g_config.voice === 'local' ? toText : '';
-                // Translation
-                items.push({
-                    title: toText,
-                    subtitle: `Phonetic: ${toPhonetic}`,
-                    quicklookurl: `${g_config.domain}/#view=home&op=translate&sl=${opts.to.language}&tl=${opts.from.language}&text=${encodeURIComponent(toText)}`,
-                    arg: toArg,
-                    text: {
-                        copy: toText,
-                        largetype: toText
-                    },
-                    icon: {
-                        path: g_config.voice === 'none' ? 'icon.png' : 'tts.png'
-                    }
-                });
-
-                // Definitions
-                res.to.definitions.forEach(definition => {
-                    items.push({
-                        title: `Definition[${definition.partsOfSpeech}]: ${definition.value}`,
-                        subtitle: `Example: ${definition.example}`,
-                        text: {
-                            copy: definition.value,
-                            largetype: `Definition: ${definition.value}\n\nExample: ${definition.example}`
-                        }
-                    });
-                });
-
-                // Translation Of
-                res.to.translations.forEach(translation => {
-                    items.push({
-                        title: `Translation[${translation.partsOfSpeech}]: ${translation.value}`,
-                        subtitle: `Frequency: ${translation.frequency.toFixed(4)} Synonyms: ${translation.synonyms}`,
-                        text: {
-                            copy: translation.value,
-                            largetype: `Translation: ${translation.value}\n\nSynonyms: ${translation.synonyms}`
-                        }
-                    });
-                });
-            }
-
-            alfy.output(items);
-
-            res.from.language.ttsfile = opts.from.ttsfile;
-            res.to.language = {iso: opts.to.language, ttsfile: opts.to.ttsfile};
-            return res;
+            return show(res, from, to);
         })
-        .then(res => {
-            // history, todo: could be optimized
-            if (g_config.save > 0) {
-                var value = {
-                    time: Date.now(),
-                    from: res.from.text.value,
-                    to: res.to.text.value
-                };
-                var histories = history.get('history') ? JSON.parse(history.get('history')) : [];
-                if (histories.length >= g_config.save) histories.shift();
-                histories.push(value);
-                history.set('history', JSON.stringify(histories));
-            }
+        .catch(showError);
+}
 
-            return res;
-        })
-        .then(res => {
-            // tts
-            if (g_config.voice === 'remote') {
-                var fromArray = [];
-                res.from.text.array.forEach(o => tts.split(o).forEach(t => fromArray.push(t)));
-                tts.multi(fromArray, {
-                    to: res.from.language.iso,
-                    domain: g_config.domain,
-                    file: res.from.language.ttsfile,
-                    client: 'gtx',
-					agent: g_config.agent
-                });
-                var toArray = [];
-                res.to.text.array.forEach(o => tts.split(o).forEach(t => toArray.push(t)));
-                tts.multi(toArray, {
-                    to: res.to.language.iso,
-                    domain: g_config.domain,
-                    file: res.to.language.ttsfile,
-                    client: 'gtx',
-					agent: g_config.agent
-                });
+function showError(err) {
+    alfy.output([{
+        title: 'Translation failed',
+        subtitle: err.message,
+        valid: false
+    }]);
+}
+
+function show(res, from, to) {
+    var items = [];
+
+    if ('auto' === from || res.from.language.didYouMean) {
+        // Detected the input language not in configuration
+        items.push({
+            title: res.to.text.value,
+            subtitle: `Detected the input language is ${languages[res.from.language.iso]}, not one of your configuration.`,
+            arg: res.to.text.value
+        });
+
+    } else if (res.from.corrected.corrected || res.from.corrected.didYouMean) {
+
+        var corrected = res.from.corrected.value
+            .replace(/\[/, "")
+            .replace(/\]/, "");
+
+        // Correct
+        items.push({
+            title: res.to.text.value,
+            subtitle: `Show translation for ${corrected}?`,
+            autocomplete: corrected
+        });
+
+    } else {
+
+        // The input is already visible in Alfred's bar, so only the translation is listed
+        var toPhonetic = res.to.text.phonetic;
+        var toText = res.to.text.value;
+        // Translation
+        items.push({
+            title: toText,
+            subtitle: toPhonetic ? `Phonetic: ${toPhonetic}` : '',
+            quicklookurl: `${g_config.domain}/#view=home&op=translate&sl=${to}&tl=${from}&text=${encodeURIComponent(toText)}`,
+            arg: toText,
+            text: {
+                copy: toText,
+                largetype: toText
             }
-        })
-    ;
+        });
+
+        // Definitions
+        res.to.definitions.forEach(definition => {
+            items.push({
+                title: `Definition[${definition.partsOfSpeech}]: ${definition.value}`,
+                subtitle: `Example: ${definition.example}`,
+                arg: definition.value,
+                text: {
+                    copy: definition.value,
+                    largetype: `Definition: ${definition.value}\n\nExample: ${definition.example}`
+                }
+            });
+        });
+
+        // Translation Of
+        res.to.translations.forEach(translation => {
+            items.push({
+                title: `Translation[${translation.partsOfSpeech}]: ${translation.value}`,
+                subtitle: `Frequency: ${translation.frequency.toFixed(4)} Synonyms: ${translation.synonyms}`,
+                arg: translation.value,
+                text: {
+                    copy: translation.value,
+                    largetype: `Translation: ${translation.value}\n\nSynonyms: ${translation.synonyms}`
+                }
+            });
+        });
+    }
+
+    alfy.output(items);
+
+    // history, todo: could be optimized
+    if (g_config.save > 0) {
+        var value = {
+            time: Date.now(),
+            from: res.from.text.value,
+            to: res.to.text.value
+        };
+        var histories = history.get('history') ? JSON.parse(history.get('history')) : [];
+        if (histories.length >= g_config.save) histories.shift();
+        histories.push(value);
+        history.set('history', JSON.stringify(histories));
+    }
 }

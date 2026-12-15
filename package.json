@@ -1,9 +1,9 @@
 {
   "name": "alfred-google-translate",
-  "version": "2.0.9",
-  "description": "Alfred 3 workflow to translate with google translate api",
+  "version": "3.0.0",
+  "description": "Alfred workflow to translate with Google Translate, optionally through the Cloud Translation API",
   "license": "MIT",
-  "repository": "xfslove/alfred-google-translate",
+  "repository": "fharper/alfred-google-translate",
   "author": {
     "name": "hanwen.huang",
     "email": "xfslove@gmail.com",
@@ -18,13 +18,12 @@
     "preuninstall": "alfy-cleanup"
   },
   "files": [
-    "tts.js",
     "languages.js",
     "translate.js",
+    "cloud.js",
     "token.js",
     "index.js",
     "icon.png",
-    "tts.png",
     "info.plist"
   ],
   "keywords": [
@@ -39,7 +38,6 @@
     "alfy": "^0.9.0",
     "configstore": "^2.0.0",
     "got": "^6.3.0",
-    "uuid": "^3.3.2",
     "socks-proxy-agent": "^4.0.2"
   },
   "devDependencies": {
