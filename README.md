@@ -2,6 +2,16 @@
 
 Fork of [xfslove/alfred-google-translate](https://github.com/xfslove/alfred-google-translate) that can use your own Google Cloud Translation API key, so you stop getting rate-limited by the free endpoint.
 
+## Heads-up
+
+This is a fork of [xfslove's original workflow](https://github.com/xfslove/alfred-google-translate), which hasn't had a commit since December 2021. Its README was asking for someone to fork it and keep it going, but I don't have the time to maintain an official version. This is a quick fork to fix my own needs: I kept getting rate-limited by the free translate.google.com endpoint, so I added the option of using your own Cloud Translation API key.
+
+I didn't write the changes in this fork, and I haven't reviewed them. They were written entirely by an AI coding agent, to solve one very specific problem in my own setup; the rest is xfslove's code. It works for me, but that's the only guarantee I can give, so read it before you run it.
+
+I'm sharing it because it might be useful to someone else, and putting useful things online is still something I care about.
+
+Since it's built around my own needs, I may not merge pull requests, especially ones that take it in a different direction. Suggestions and issues are still welcome: if something is broken or there's a better way to do it, I'd like to know. And if you need it to work differently, fork it and make it yours.
+
 ### JetBrains' support
 
 [![jetbrain](media/jetbrains.svg)](https://www.jetbrains.com/?from=alfred-google-translate)
