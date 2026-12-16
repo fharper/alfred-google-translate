@@ -30,6 +30,8 @@ Without a key, the workflow scrapes translate.google.com, which starts refusing 
 3. Create an API key under [APIs & Services > Credentials](https://console.cloud.google.com/apis/credentials). Restricting it to the Cloud Translation API is a good idea.
 4. In Alfred, open the workflow, click **Configure Workflow**, and paste the key in **API key**.
 
+![configure-workflow.png](media/configure-workflow.png)
+
 The official API only returns the translation and the detected language, so with a key you no longer get definitions, alternate translations, phonetics or spelling suggestions. Clear the field to go back to scraping.
 
 ## Changelog
@@ -63,8 +65,6 @@ The workflow will attempt to correct spelling mistakes which can be accepted wit
 ##### environment variables config snapshot:
 
 ![env-config.png](media/env-config.png)
-
-![env.png](media/env.png)
 
 ## Hotkey
 
