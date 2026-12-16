@@ -9,6 +9,9 @@
     "email": "xfslove@gmail.com",
     "url": "https://github.com/xfslove/alfred-google-translate"
   },
+  "alfy": {
+    "updateNotification": false
+  },
   "engines": {
     "node": ">=8"
   },

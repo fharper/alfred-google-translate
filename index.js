@@ -15,6 +15,40 @@ var g_config = {
 	agent: process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined
 };
 
+// Ask GitHub for the latest release once a day, in parallel with the translation
+var version = require('./package.json').version;
+var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-translate/releases/latest', {maxAge: 86400000, timeout: 1000, retry: 0})
+    .then(function (release) {
+        var latest = release.tag_name.replace(/^v/, '');
+        if (!isNewer(latest, version)) {
+            return null;
+        }
+        var command = `npm install -g github:fharper/alfred-google-translate#${release.tag_name}`;
+        return {
+            title: `Update available: ${version} → ${latest}`,
+            subtitle: 'Press ⌘C to copy the install command',
+            valid: false,
+            text: {
+                copy: command,
+                largetype: command
+            }
+        };
+    })
+    .catch(function () {
+        return null;
+    });
+
+function isNewer(a, b) {
+    var x = a.split('.').map(Number);
+    var y = b.split('.').map(Number);
+    for (var i = 0; i < 3; i++) {
+        if ((x[i] || 0) !== (y[i] || 0)) {
+            return (x[i] || 0) > (y[i] || 0);
+        }
+    }
+    return false;
+}
+
 // With an API key, always use the official Cloud Translation API; without one, scrape translate.google.com
 function translate(text, from, to) {
     var opts = {from: from, to: to, domain: g_config.domain, client: 'gtx', agent: g_config.agent, apiKey: g_config.apiKey};
@@ -141,7 +175,12 @@ function show(res, from, to) {
         });
     }
 
-    alfy.output(items);
+    update.then(function (item) {
+        if (item) {
+            items.push(item);
+        }
+        alfy.output(items);
+    });
 
     // history, todo: could be optimized
     if (g_config.save > 0) {
