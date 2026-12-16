@@ -107,7 +107,6 @@ function show(res, from, to) {
         items.push({
             title: toText,
             subtitle: toPhonetic ? `Phonetic: ${toPhonetic}` : '',
-            quicklookurl: `${g_config.domain}/#view=home&op=translate&sl=${to}&tl=${from}&text=${encodeURIComponent(toText)}`,
             arg: toText,
             text: {
                 copy: toText,

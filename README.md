@@ -48,7 +48,6 @@ When translating a word you will see the translation as well as alternate transl
 With the translation, the first result, you can…
 - press <kbd>enter</kbd> to copy the item.
 - press <kbd>cmd</kbd>+<kbd>C</kbd> to copy the item.
-- press <kbd>shift</kbd> open the translate website.
 - press <kbd>cmd</kbd>+<kbd>L</kbd> to show the translation in large text.
 
 The workflow will attempt to correct spelling mistakes which can be accepted with <kbd>enter</kbd>.
@@ -92,10 +91,6 @@ If you download the workflow, you may have to manually set the hotkey yourself.
 - press <kbd>enter</kbd> or <kbd>cmd</kbd>+<kbd>C</kbd> to copy
 
     ![general.png](media/general.png)
-
-- press <kbd>shift</kbd> to open the translation website
-
-    ![quicklook.png](media/quicklook.png)
 
 - press <kbd>cmd</kbd>+<kbd>L</kbd> to show the translation in large text [like this](#hotkey-and-largetype-snapshot).
 
