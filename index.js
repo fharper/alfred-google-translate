@@ -1,23 +1,26 @@
 "use strict";
-var alfy = require('alfy');
-var scraper = require("./translate");
-var cloud = require("./cloud");
-var configstore = require('configstore');
+import alfy from 'alfy';
+import * as scraper from './translate.js';
+import * as cloud from './cloud.js';
+import configstore from 'configstore';
+import languages from './languages.js';
+import {SocksProxyAgent} from 'socks-proxy-agent';
+import pkg from './package.json' with {type: 'json'};
+
 var languagePair = new configstore('language-config-pair');
 var history = new configstore("translate-history");
-var languages = require("./languages");
-var SocksProxyAgent = require('socks-proxy-agent');
+var proxy = process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined;
 
 var g_config = {
     apiKey: process.env.api_key,
     save: process.env.save_count || 20,
     domain: process.env.domain || 'https://translate.google.com',
-	agent: process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined
+	agent: proxy ? {http: proxy, https: proxy} : undefined
 };
 
 // Ask GitHub for the latest release once a day, in parallel with the translation
-var version = require('./package.json').version;
-var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-translate/releases/latest', {maxAge: 86400000, timeout: 1000, retry: 0})
+var version = pkg.version;
+var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-translate/releases/latest', {maxAge: 86400000, timeout: {request: 1000}, retry: {limit: 0}})
     .then(function (release) {
         var latest = release.tag_name.replace(/^v/, '');
         if (!isNewer(latest, version)) {
@@ -62,21 +65,21 @@ if (pair) {
     var pair1 = pair[1];
     if (pair0 === 'auto' || pair1 === 'auto') {
         doTranslate(alfy.input, 'auto', 'en');
-        return;
+    } else {
+        // Translate to the second language right away: when the input is in the first one, that is the answer
+        translate(alfy.input, 'auto', pair1)
+            .then(function (res) {
+                var detect = res.from.language.iso;
+                if (pair0 === detect) {
+                    return show(res, pair0, pair1);
+                }
+                if (pair1 === detect) {
+                    return doTranslate(alfy.input, pair1, pair0);
+                }
+                return doTranslate(alfy.input, 'auto', 'en');
+            })
+            .catch(showError);
     }
-    // Translate to the second language right away: when the input is in the first one, that is the answer
-    translate(alfy.input, 'auto', pair1)
-        .then(function (res) {
-            var detect = res.from.language.iso;
-            if (pair0 === detect) {
-                return show(res, pair0, pair1);
-            }
-            if (pair1 === detect) {
-                return doTranslate(alfy.input, pair1, pair0);
-            }
-            return doTranslate(alfy.input, 'auto', 'en');
-        })
-        .catch(showError);
 
 } else {
     // manual

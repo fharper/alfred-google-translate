@@ -1,6 +1,6 @@
 // Google Cloud Translation API (v2, Basic), used when an API key is configured.
 // Returns the same shape as translate.js so index.js can use either one.
-var got = require('got');
+import got from 'got';
 
 var API_URL = 'https://translation.googleapis.com/language/translate/v2';
 
@@ -13,7 +13,7 @@ function translate(text, opts) {
     }
 
     return got.post(API_URL, {
-        body: body,
+        form: body,
         headers: {'X-Goog-Api-Key': opts.apiKey},
         agent: opts.agent
     }).then(function (res) {
@@ -41,4 +41,4 @@ function translate(text, opts) {
     });
 }
 
-module.exports.translate = translate;
+export {translate};

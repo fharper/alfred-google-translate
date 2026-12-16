@@ -148,6 +148,7 @@ function isSupported(desiredLang) {
     return Boolean(getCode(desiredLang));
 }
 
-module.exports = langs;
-module.exports.isSupported = isSupported;
-module.exports.getCode = getCode;
+langs.isSupported = isSupported;
+langs.getCode = getCode;
+
+export default langs;

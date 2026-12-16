@@ -5,8 +5,8 @@
  * Everything between 'BEGIN' and 'END' was copied from the url above.
  */
 
-var got = require('got');
-var Configstore = require('configstore');
+import got from 'got';
+import Configstore from 'configstore';
 
 /* eslint-disable */
 // BEGIN
@@ -80,7 +80,7 @@ function updateTKK(opts) {
         if (Number(window.TKK.split('.')[0]) === now) {
             resolve();
         } else {
-            got(opts.domain, {agent: opts.agent}).then(function (res) {
+            got(opts.domain, {agent: opts.agent, retry: {limit: 0}}).then(function (res) {
                 var matches = res.body.match(/tkk:\s?'(.+?)'/i);
 
                 if (matches) {
@@ -116,4 +116,4 @@ function get(text, opts) {
     });
 }
 
-module.exports.get = get;
+export {get};

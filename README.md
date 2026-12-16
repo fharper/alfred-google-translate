@@ -14,7 +14,7 @@ Since it's built around my own needs, I may not merge pull requests, especially 
 
 ## Installation
 
-*Requires the Alfred 5 or later [Powerpack](https://www.alfredapp.com/powerpack/) and [Node.js](https://nodejs.org) 8+.*
+*Requires the Alfred 5 or later [Powerpack](https://www.alfredapp.com/powerpack/) and [Node.js](https://nodejs.org) 22+.*
 
 Without a language pair, everything is translated into English. To translate between two languages, like English and French, install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow and set the pair with it. See that [README](https://github.com/xfslove/alfred-language-configuration) for instructions.
 

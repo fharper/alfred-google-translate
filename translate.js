@@ -1,7 +1,6 @@
-var querystring = require('querystring');
-var got = require('got');
-var token = require('./token');
-var languages = require('./languages');
+import querystring from 'node:querystring';
+import got from 'got';
+import * as token from './token.js';
 
 function translate(text, opts) {
     opts = opts || {};
@@ -25,7 +24,7 @@ function translate(text, opts) {
         data[token.name] = token.value;
         return url + '?' + querystring.stringify(data);
     }).then(function (url) {
-        return got(url, {agent: opts.agent}).then(function (res) {
+        return got(url, {agent: opts.agent, retry: {limit: 0}}).then(function (res) {
             var body = JSON.parse(res.body);
 
             var result = {
@@ -133,7 +132,7 @@ function translate(text, opts) {
             return result;
         }).catch(function (err) {
             err.message += `\nUrl: ${url}`;
-            if (err.statusCode !== undefined && err.statusCode !== 200) {
+            if (err.response !== undefined && err.response.statusCode !== 200) {
                 err.code = 'BAD_REQUEST';
             } else {
                 err.code = 'BAD_NETWORK';
@@ -143,4 +142,4 @@ function translate(text, opts) {
     });
 }
 
-module.exports.translate = translate;
+export {translate};

@@ -12,8 +12,9 @@
   "alfy": {
     "updateNotification": false
   },
+  "type": "module",
   "engines": {
-    "node": ">=8"
+    "node": ">=22"
   },
   "scripts": {
     "test": "xo && ava",
@@ -38,10 +39,10 @@
     "alfy"
   ],
   "dependencies": {
-    "alfy": "^0.9.0",
-    "configstore": "^2.0.0",
-    "got": "^6.3.0",
-    "socks-proxy-agent": "^4.0.2"
+    "alfy": "^3.1.0",
+    "configstore": "^8.0.0",
+    "got": "^16.3.2",
+    "socks-proxy-agent": "^10.1.0"
   },
   "devDependencies": {
     "alfy-test": "^0.3.0",
