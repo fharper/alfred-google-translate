@@ -226,7 +226,13 @@ curl -fsSL --max-time 60 -o "$file" "$1" &amp;&amp; open "$file" || open "$1"</s
 		</dict>
 	</array>
 	<key>readme</key>
-	<string></string>
+	<string>Type `tr` followed by a word or a sentence to translate it. Press Enter to copy the translation, or ⌘L to show it in large text.
+
+Without a language pair, everything is translated into English. To translate between two languages, install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow and set the pair with it.
+
+Alfred removes hotkeys from imported workflows. To translate the selected text with a hotkey, double-click the Hotkey object and set one.
+
+The API key is optional. See the [README](https://github.com/fharper/alfred-google-translate#google-cloud-api-key-optional) for what it changes and how to get one.</string>
 	<key>uidata</key>
 	<dict>
 		<key>287F7DE4-2A8A-4356-9659-797E2F2AE72A</key>
