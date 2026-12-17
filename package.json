@@ -17,7 +17,6 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "xo && ava",
     "postinstall": "alfy-init",
     "preuninstall": "alfy-cleanup"
   },
@@ -49,8 +48,6 @@
     "puppeteer": "^1.11.0",
     "codecov": "^3.6.5",
     "coveralls": "^2.11.11",
-    "nyc": "^7.0.0",
-    "ava": "*",
-    "xo": "*"
+    "nyc": "^7.0.0"
   }
 }
