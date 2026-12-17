@@ -71,7 +71,7 @@ The workflow will attempt to correct spelling mistakes which can be accepted wit
 
 ## Hotkey
 
-If you download the workflow, you may have to manually set the hotkey yourself.
+Alfred removes hotkeys from imported workflows. To translate the selected text with a hotkey, double-click the Hotkey object and set one.
 
 ##### hotkey config snapshot:
 
