@@ -2,32 +2,32 @@
 // Returns the same shape as translate.js so index.js can use either one.
 import got from 'got';
 
-var API_URL = 'https://translation.googleapis.com/language/translate/v2';
+const API_URL = 'https://translation.googleapis.com/language/translate/v2';
 
 function translate(text, opts) {
     opts = opts || {};
 
-    var body = {q: text, target: opts.to, format: 'text'};
+    const body = { q: text, target: opts.to, format: 'text' };
     if (opts.from && opts.from !== 'auto') {
         body.source = opts.from;
     }
 
     return got.post(API_URL, {
         form: body,
-        headers: {'X-Goog-Api-Key': opts.apiKey},
+        headers: { 'X-Goog-Api-Key': opts.apiKey },
         agent: opts.agent
     }).then(function (res) {
-        var translation = JSON.parse(res.body).data.translations[0];
-        var detected = translation.detectedSourceLanguage || opts.from;
+        const translation = JSON.parse(res.body).data.translations[0];
+        const detected = translation.detectedSourceLanguage || opts.from;
 
         return {
             from: {
-                language: {didYouMean: false, iso: detected},
-                corrected: {corrected: false, didYouMean: false, value: ''},
-                text: {array: [text], value: text, phonetic: ''}
+                language: { didYouMean: false, iso: detected },
+                corrected: { corrected: false, didYouMean: false, value: '' },
+                text: { array: [text], value: text, phonetic: '' }
             },
             to: {
-                text: {array: [translation.translatedText], value: translation.translatedText, phonetic: ''},
+                text: { array: [translation.translatedText], value: translation.translatedText, phonetic: '' },
                 translations: [],
                 definitions: []
             }
@@ -41,4 +41,4 @@ function translate(text, opts) {
     });
 }
 
-export {translate};
+export { translate };

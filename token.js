@@ -67,21 +67,21 @@ var wr = function(a) {
 // END
 /* eslint-enable */
 
-var config = new Configstore('google-translate-api');
+const config = new Configstore('google-translate-api');
 
-var window = {
+const window = {
     TKK: config.get('TKK') || '0'
 };
 
 function updateTKK(opts) {
     return new Promise(function (resolve, reject) {
-        var now = Math.floor(Date.now() / 3600000);
+        const now = Math.floor(Date.now() / 3600000);
 
         if (Number(window.TKK.split('.')[0]) === now) {
             resolve();
         } else {
-            got(opts.domain, {agent: opts.agent, retry: {limit: 0}}).then(function (res) {
-                var matches = res.body.match(/tkk:\s?'(.+?)'/i);
+            got(opts.domain, { agent: opts.agent, retry: { limit: 0 } }).then(function (res) {
+                const matches = res.body.match(/tkk:\s?'(.+?)'/i);
 
                 if (matches) {
                     window.TKK = matches[1];
@@ -95,7 +95,7 @@ function updateTKK(opts) {
 
                 resolve();
             }).catch(function (err) {
-                var e = new Error();
+                const e = new Error();
                 e.code = 'BAD_NETWORK';
                 e.message = err.message;
                 reject(e);
@@ -108,12 +108,12 @@ function get(text, opts) {
     opts = opts || {};
 
     return updateTKK(opts).then(function () {
-        var tk = sM(text);
+        let tk = sM(text);
         tk = tk.replace('&tk=', '');
-        return {name: 'tk', value: tk};
+        return { name: 'tk', value: tk };
     }).catch(function (err) {
         throw err;
     });
 }
 
-export {get};
+export { get };

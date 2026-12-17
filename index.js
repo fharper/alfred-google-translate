@@ -1,28 +1,28 @@
-"use strict";
+'use strict';
 import alfy from 'alfy';
 import * as scraper from './translate.js';
 import * as cloud from './cloud.js';
-import configstore from 'configstore';
+import Configstore from 'configstore';
 import languages from './languages.js';
-import {SocksProxyAgent} from 'socks-proxy-agent';
-import pkg from './package.json' with {type: 'json'};
+import { SocksProxyAgent } from 'socks-proxy-agent';
+import pkg from './package.json' with { type: 'json' };
 
-var languagePair = new configstore('language-config-pair');
-var history = new configstore("translate-history");
-var proxy = process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined;
+const languagePair = new Configstore('language-config-pair');
+const history = new Configstore('translate-history');
+const proxy = process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined;
 
-var g_config = {
+const config = {
     apiKey: process.env.api_key,
     save: process.env.save_count || 20,
     domain: process.env.domain || 'https://translate.google.com',
-	agent: proxy ? {http: proxy, https: proxy} : undefined
+    agent: proxy ? { http: proxy, https: proxy } : undefined
 };
 
 // Ask GitHub for the latest release once a day, in parallel with the translation
-var version = pkg.version;
-var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-translate/releases/latest', {maxAge: 86400000, timeout: {request: 1000}, retry: {limit: 0}})
+const version = pkg.version;
+const update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-translate/releases/latest', { maxAge: 86400000, timeout: { request: 1000 }, retry: { limit: 0 } })
     .then(function (release) {
-        var latest = release.tag_name.replace(/^v/, '');
+        const latest = release.tag_name.replace(/^v/, '');
         if (!isNewer(latest, version)) {
             return null;
         }
@@ -30,7 +30,7 @@ var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-tran
             title: `Update available: ${version} → ${latest}`,
             subtitle: 'Press Enter to download and install it',
             arg: `https://github.com/fharper/alfred-google-translate/releases/download/${release.tag_name}/alfred-google-translate.alfredworkflow`,
-            variables: {update: 'true'}
+            variables: { update: 'true' }
         };
     })
     .catch(function () {
@@ -38,9 +38,9 @@ var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-tran
     });
 
 function isNewer(a, b) {
-    var x = a.split('.').map(Number);
-    var y = b.split('.').map(Number);
-    for (var i = 0; i < 3; i++) {
+    const x = a.split('.').map(Number);
+    const y = b.split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
         if ((x[i] || 0) !== (y[i] || 0)) {
             return (x[i] || 0) > (y[i] || 0);
         }
@@ -50,22 +50,22 @@ function isNewer(a, b) {
 
 // With an API key, always use the official Cloud Translation API; without one, scrape translate.google.com
 function translate(text, from, to) {
-    var opts = {from: from, to: to, domain: g_config.domain, client: 'gtx', agent: g_config.agent, apiKey: g_config.apiKey};
-    return g_config.apiKey ? cloud.translate(text, opts) : scraper.translate(text, opts);
+    const opts = { from, to, domain: config.domain, client: 'gtx', agent: config.agent, apiKey: config.apiKey };
+    return config.apiKey ? cloud.translate(text, opts) : scraper.translate(text, opts);
 }
 
-var pair = languagePair.get('pair');
+const pair = languagePair.get('pair');
 if (pair) {
     // auto
-    var pair0 = pair[0];
-    var pair1 = pair[1];
+    const pair0 = pair[0];
+    const pair1 = pair[1];
     if (pair0 === 'auto' || pair1 === 'auto') {
         doTranslate(alfy.input, 'auto', 'en');
     } else {
         // Translate to the second language right away: when the input is in the first one, that is the answer
         translate(alfy.input, 'auto', pair1)
             .then(function (res) {
-                var detect = res.from.language.iso;
+                const detect = res.from.language.iso;
                 if (pair0 === detect) {
                     return show(res, pair0, pair1);
                 }
@@ -79,10 +79,10 @@ if (pair) {
 
 } else {
     // manual
-    var source = languagePair.get('source');
-    var target = languagePair.get('target');
-    var from = 'auto';
-    var to = 'en';
+    const source = languagePair.get('source');
+    const target = languagePair.get('target');
+    let from = 'auto';
+    let to = 'en';
     if (source && target) {
         from = source;
         to = target;
@@ -108,9 +108,9 @@ function showError(err) {
 }
 
 function show(res, from, to) {
-    var items = [];
+    const items = [];
 
-    if ('auto' === from || res.from.language.didYouMean) {
+    if (from === 'auto' || res.from.language.didYouMean) {
         // Detected the input language not in configuration
         items.push({
             title: res.to.text.value,
@@ -120,9 +120,9 @@ function show(res, from, to) {
 
     } else if (res.from.corrected.corrected || res.from.corrected.didYouMean) {
 
-        var corrected = res.from.corrected.value
-            .replace(/\[/, "")
-            .replace(/\]/, "");
+        const corrected = res.from.corrected.value
+            .replace(/\[/, '')
+            .replace(/\]/, '');
 
         // Correct
         items.push({
@@ -134,8 +134,8 @@ function show(res, from, to) {
     } else {
 
         // The input is already visible in Alfred's bar, so only the translation is listed
-        var toPhonetic = res.to.text.phonetic;
-        var toText = res.to.text.value;
+        const toPhonetic = res.to.text.phonetic;
+        const toText = res.to.text.value;
         // Translation
         items.push({
             title: toText,
@@ -182,14 +182,14 @@ function show(res, from, to) {
     });
 
     // history, todo: could be optimized
-    if (g_config.save > 0) {
-        var value = {
+    if (config.save > 0) {
+        const value = {
             time: Date.now(),
             from: res.from.text.value,
             to: res.to.text.value
         };
-        var histories = history.get('history') ? JSON.parse(history.get('history')) : [];
-        if (histories.length >= g_config.save) histories.shift();
+        const histories = history.get('history') ? JSON.parse(history.get('history')) : [];
+        if (histories.length >= config.save) histories.shift();
         histories.push(value);
         history.set('history', JSON.stringify(histories));
     }

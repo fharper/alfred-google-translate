@@ -6,8 +6,8 @@ function translate(text, opts) {
     opts = opts || {};
 
     return token.get(text, opts).then(function (token) {
-        var url = opts.domain + '/translate_a/single';
-        var data = {
+        const url = opts.domain + '/translate_a/single';
+        const data = {
             client: opts.client || 't',
             sl: opts.from,
             tl: opts.to,
@@ -24,10 +24,10 @@ function translate(text, opts) {
         data[token.name] = token.value;
         return url + '?' + querystring.stringify(data);
     }).then(function (url) {
-        return got(url, {agent: opts.agent, retry: {limit: 0}}).then(function (res) {
-            var body = JSON.parse(res.body);
+        return got(url, { agent: opts.agent, retry: { limit: 0 } }).then(function (res) {
+            const body = JSON.parse(res.body);
 
-            var result = {
+            const result = {
                 from: {
                     language: {
                         didYouMean: false,
@@ -64,9 +64,9 @@ function translate(text, opts) {
             }
 
             // Corrected
-            var corrected = body[7] || [];
+            const corrected = body[7] || [];
             if (corrected[0]) {
-                var str = corrected[0];
+                let str = corrected[0];
 
                 str = str.replace(/<b><i>/g, '[');
                 str = str.replace(/<\/i><\/b>/g, ']');
@@ -81,7 +81,7 @@ function translate(text, opts) {
             }
 
             // Result & Standard
-            var indexOfPhonetic = 0;
+            let indexOfPhonetic = 0;
             body[0].forEach(function (obj) {
                 if (obj[0]) {
                     result.to.text.array.push(obj[0]);
@@ -92,7 +92,7 @@ function translate(text, opts) {
                 }
             });
 
-            var phonetic = body[0][indexOfPhonetic] || [];
+            const phonetic = body[0][indexOfPhonetic] || [];
             if (phonetic[3]) {
                 result.from.text.phonetic = phonetic[3];
             }
@@ -103,7 +103,7 @@ function translate(text, opts) {
             // Definitions
             if (body[12]) {
                 body[12].forEach(function (obj) {
-                    var partsOfSpeech = obj[0];
+                    const partsOfSpeech = obj[0];
                     obj[1].forEach(function (obj) {
                         result.to.definitions.push({
                             partsOfSpeech: partsOfSpeech || '',
@@ -117,7 +117,7 @@ function translate(text, opts) {
             // Translation Of
             if (body[1]) {
                 body[1].forEach(function (obj) {
-                    var partsOfSpeech = obj[0];
+                    const partsOfSpeech = obj[0];
                     obj[2].forEach(function (obj) {
                         result.to.translations.push({
                             partsOfSpeech: partsOfSpeech || '',
@@ -142,4 +142,4 @@ function translate(text, opts) {
     });
 }
 
-export {translate};
+export { translate };
