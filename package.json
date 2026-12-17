@@ -17,8 +17,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "postinstall": "alfy-init",
-    "preuninstall": "alfy-cleanup"
+    "build": "node build.mjs"
   },
   "files": [
     "languages.js",
@@ -42,5 +41,8 @@
     "configstore": "^8.0.0",
     "got": "^16.3.2",
     "socks-proxy-agent": "^10.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

@@ -12,6 +12,31 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
+				<string>A0D8E36C-A861-4C80-B3AD-B09D511CFC45</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>A0D8E36C-A861-4C80-B3AD-B09D511CFC45</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>AD84A2E3-401A-4F4B-9F31-7E6D0A851494</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>sourceoutputuid</key>
+				<string>962C268F-CA1C-4E05-A1C0-C007F8551AC9</string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
 				<string>525521A9-62B9-40EE-B9D6-EB1B484BA29D</string>
 				<key>modifiers</key>
 				<integer>0</integer>
@@ -144,6 +169,61 @@ node index.js "$1"</string>
 			<key>version</key>
 			<integer>2</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>conditions</key>
+				<array>
+					<dict>
+						<key>inputstring</key>
+						<string>{var:update}</string>
+						<key>matchcasesensitive</key>
+						<false/>
+						<key>matchmode</key>
+						<integer>0</integer>
+						<key>matchstring</key>
+						<string>true</string>
+						<key>outputlabel</key>
+						<string>update</string>
+						<key>uid</key>
+						<string>962C268F-CA1C-4E05-A1C0-C007F8551AC9</string>
+					</dict>
+				</array>
+				<key>elselabel</key>
+				<string>else</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.utility.conditional</string>
+			<key>uid</key>
+			<string>A0D8E36C-A861-4C80-B3AD-B09D511CFC45</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>script</key>
+				<string># The update item from the script filter: download the new version and open it, so Alfred shows its update dialog
+file="${TMPDIR:-/tmp}/alfred-google-translate.alfredworkflow"
+curl -fsSL --max-time 60 -o "$file" "$1" &amp;&amp; open "$file" || open "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>AD84A2E3-401A-4F4B-9F31-7E6D0A851494</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string></string>
@@ -159,9 +239,23 @@ node index.js "$1"</string>
 		<key>525521A9-62B9-40EE-B9D6-EB1B484BA29D</key>
 		<dict>
 			<key>xpos</key>
-			<integer>570</integer>
+			<integer>640</integer>
 			<key>ypos</key>
-			<integer>160</integer>
+			<integer>230</integer>
+		</dict>
+		<key>A0D8E36C-A861-4C80-B3AD-B09D511CFC45</key>
+		<dict>
+			<key>xpos</key>
+			<integer>500</integer>
+			<key>ypos</key>
+			<integer>180</integer>
+		</dict>
+		<key>AD84A2E3-401A-4F4B-9F31-7E6D0A851494</key>
+		<dict>
+			<key>xpos</key>
+			<integer>640</integer>
+			<key>ypos</key>
+			<integer>60</integer>
 		</dict>
 		<key>C111234F-195C-486B-BB1D-04203C339ADD</key>
 		<dict>

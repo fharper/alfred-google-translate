@@ -26,15 +26,11 @@ var update = alfy.fetch('https://api.github.com/repos/fharper/alfred-google-tran
         if (!isNewer(latest, version)) {
             return null;
         }
-        var command = `npm install -g github:fharper/alfred-google-translate#${release.tag_name}`;
         return {
             title: `Update available: ${version} → ${latest}`,
-            subtitle: 'Press ⌘C to copy the install command',
-            valid: false,
-            text: {
-                copy: command,
-                largetype: command
-            }
+            subtitle: 'Press Enter to download and install it',
+            arg: `https://github.com/fharper/alfred-google-translate/releases/download/${release.tag_name}/alfred-google-translate.alfredworkflow`,
+            variables: {update: 'true'}
         };
     })
     .catch(function () {

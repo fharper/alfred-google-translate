@@ -18,8 +18,11 @@ Since it's built around my own needs, I may not merge pull requests, especially 
 
 Without a language pair, everything is translated into English. To translate between two languages, like English and French, install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow and set the pair with it. See that [README](https://github.com/xfslove/alfred-language-configuration) for instructions.
 
-### With NPM
-- Install with `npm install -g github:fharper/alfred-google-translate`.
+### Download
+
+Download [alfred-google-translate.alfredworkflow](https://github.com/fharper/alfred-google-translate/releases/latest/download/alfred-google-translate.alfredworkflow) and open it. Alfred asks for an optional [API key](#google-cloud-api-key-optional), then click **Install**.
+
+When a new version is out, a result at the end of the list says so: press <kbd>enter</kbd> on it to download and install it.
 
 ## Google Cloud API key (optional)
 
@@ -93,6 +96,15 @@ If you download the workflow, you may have to manually set the hotkey yourself.
     ![general.png](media/general.png)
 
 - press <kbd>cmd</kbd>+<kbd>L</kbd> to show the translation in large text [like this](#hotkey-and-largetype-snapshot).
+
+## Building
+
+`npm run build` bundles the code and its dependencies into `dist/alfred-google-translate.alfredworkflow`, ready to open in Alfred. It needs Node.js 22+.
+
+```sh
+npm install
+npm run build
+```
 
 ## Related
 
