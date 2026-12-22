@@ -16,7 +16,7 @@ Since it's built around my own needs, I may not merge pull requests, especially 
 
 *Requires the Alfred 5 or later [Powerpack](https://www.alfredapp.com/powerpack/) and [Node.js](https://nodejs.org) 22+.*
 
-Without a language pair, everything is translated into English. To translate between two languages, like English and French, install the [alfred-language-configuration](https://github.com/xfslove/alfred-language-configuration) workflow and set the pair with it. See that [README](https://github.com/xfslove/alfred-language-configuration) for instructions.
+Without a language pair, everything is translated into English. To translate between two languages, like English and French, open the workflow in Alfred, click **Configure Workflow**, and pick them in **First language** and **Second language**. Text typed in one is translated into the other.
 
 ### Download
 
@@ -39,6 +39,7 @@ The official API only returns the translation and the detected language, so with
 
 ## Changelog
 
+- **4.0.0**: the language pair is set in **Configure Workflow**, so it syncs with Alfred's preferences. The pair set with alfred-language-configuration is no longer read.
 - **3.0.0**: optional Google Cloud Translation API key. Results no longer list the input, text-to-speech is gone, and <kbd>enter</kbd> copies the translation. Errors show in Alfred.
 
 For 2.0.9 and earlier, see [upstream's releases](https://github.com/xfslove/alfred-google-translate/releases).

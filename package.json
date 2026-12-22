@@ -1,6 +1,6 @@
 {
   "name": "alfred-google-translate",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Alfred workflow to translate with Google Translate, optionally through the Cloud Translation API",
   "license": "MIT",
   "repository": "fharper/alfred-google-translate",

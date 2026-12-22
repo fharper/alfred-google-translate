@@ -7,7 +7,6 @@ import languages from './languages.js';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import pkg from './package.json' with { type: 'json' };
 
-const languagePair = new Configstore('language-config-pair');
 const history = new Configstore('translate-history');
 const proxy = process.env.socks_proxy ? new SocksProxyAgent(process.env.socks_proxy) : undefined;
 
@@ -54,41 +53,30 @@ function translate(text, from, to) {
     return config.apiKey ? cloud.translate(text, opts) : scraper.translate(text, opts);
 }
 
-const pair = languagePair.get('pair');
-if (pair) {
-    // auto
-    const pair0 = pair[0];
-    const pair1 = pair[1];
-    if (pair0 === 'auto' || pair1 === 'auto') {
-        doTranslate(alfy.input, 'auto', 'en');
-    } else {
-        // Translate to the second language right away: when the input is in the first one, that is the answer
-        translate(alfy.input, 'auto', pair1)
-            .then(function (res) {
-                const detect = res.from.language.iso;
-                if (pair0 === detect) {
-                    return show(res, pair0, pair1);
-                }
-                if (pair1 === detect) {
-                    return doTranslate(alfy.input, pair1, pair0);
-                }
-                return doTranslate(alfy.input, 'auto', 'en');
-            })
-            .catch(showError);
-    }
-
+// The language pair comes from the two dropdowns of Configure Workflow
+const first = process.env.first_language;
+const second = process.env.second_language;
+if (isLanguage(first) && isLanguage(second)) {
+    // Translate to the second language right away: when the input is in the first one, that is the answer
+    translate(alfy.input, 'auto', second)
+        .then(function (res) {
+            const detect = res.from.language.iso;
+            if (first === detect) {
+                return show(res, first, second);
+            }
+            if (second === detect) {
+                return doTranslate(alfy.input, second, first);
+            }
+            return doTranslate(alfy.input, 'auto', 'en');
+        })
+        .catch(showError);
 } else {
-    // manual
-    const source = languagePair.get('source');
-    const target = languagePair.get('target');
-    let from = 'auto';
-    let to = 'en';
-    if (source && target) {
-        from = source;
-        to = target;
-    }
+    // Without a pair, everything is translated into English
+    doTranslate(alfy.input, 'auto', 'en');
+}
 
-    doTranslate(alfy.input, from, to);
+function isLanguage(code) {
+    return code !== 'auto' && typeof languages[code] === 'string';
 }
 
 function doTranslate(text, from, to) {
